@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentinstag 💐</title>
+  <style>
+    :root { --bg:#0b1020; --card:rgba(255,255,255,.10); --txt:#fff; }
+    body{
+      margin:0; height:100vh; overflow:hidden; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background: radial-gradient(1200px 800px at 20% 10%, #233a7a 0%, #0b1020 55%, #060814 100%);
+      color:var(--txt);
+    }
+    .petal{
+      position:absolute; width:14px; height:18px;
+      background: linear-gradient(180deg, rgba(255,182,193,.95), rgba(255,105,180,.75));
+      border-radius: 60% 60% 60% 60%;
+      transform: rotate(15deg);
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.25));
+      opacity:.95;
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      from { transform: translateY(-40px) translateX(0) rotate(0deg); }
+      to   { transform: translateY(calc(100vh + 60px)) translateX(var(--drift)) rotate(360deg); }
+    }
+
+    .center{
+      position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+      padding:24px;
+    }
+    .card{
+      width:min(520px, 92vw);
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:18px;
+      backdrop-filter: blur(10px);
+      padding:22px 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      text-align:center;
+    }
+    h1{ margin:6px 0 10px; font-size: 1.6rem; }
+    p{ margin:0 0 14px; opacity:.92; line-height:1.35; }
+    .row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+    button{
+      border:0; padding:11px 14px; border-radius:999px; cursor:pointer;
+      font-weight:650; letter-spacing:.2px;
+    }
+    .yes{ background: #ff4fa3; color:white; }
+    .no{ background: rgba(255,255,255,.14); color:white; border:1px solid rgba(255,255,255,.18); position:relative;}
+    .hidden{ display:none; }
+    .msg{ font-size:1.05rem; margin-top:12px; }
+    .small{ font-size:.9rem; opacity:.85; margin-top:8px; }
+  </style>
+</head>
+<body>
+
+<div class="center">
+  <div class="card" id="card">
+    <h1 id="title">💐 Eine Frage…</h1>
+    <p id="subtitle">Ich hab lange überlegt und will’s jetzt einfach fragen:</p>
+
+    <div id="question">
+      <p class="msg"><strong>Mona, willst du mein Valentinsschatz sein?</strong> 💖</p>
+      <div class="row">
+        <button class="yes" id="yesBtn">Ja!</button>
+        <button class="no" id="noBtn">Nein</button>
+      </div>
+      <div class="small">Tipp: Echte Blumen bekommst du dann von mir in Wien</div>
+    </div>
+
+    <div id="result" class="hidden">
+      <p class="msg">Yay!! 🌸💞</p>
+      <p>Dann ist es offiziell: <strong>Happy Valentine’s Day!</strong></p>
+      <div class="row">
+        <button class="yes" id="againBtn">Nochmal Blumenregen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Blumen-/Blütenregen
+  function spawnPetal(count = 1){
+    for(let i=0;i<count;i++){
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const left = Math.random()*100;
+      const dur = 5 + Math.random()*5;
+      const drift = (Math.random()*160 - 80).toFixed(0) + 'px';
+      const size = 10 + Math.random()*10;
+      p.style.left = left + 'vw';
+      p.style.animationDuration = dur + 's';
+      p.style.setProperty('--drift', drift);
+      p.style.width = size + 'px';
+      p.style.height = (size*1.25) + 'px';
+      p.style.opacity = (0.75 + Math.random()*0.25).toFixed(2);
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(), (dur*1000)+200);
+    }
+  }
+  setInterval(()=>spawnPetal(2), 250);
+  spawnPetal(30);
+
+  // „Nein“-Button weicht aus (klassischer Gag)
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const question = document.getElementById('question');
+  const result = document.getElementById('result');
+  const card = document.getElementById('card');
+
+  noBtn.addEventListener('mouseenter', ()=>{
+    const rect = card.getBoundingClientRect();
+    const btn = noBtn.getBoundingClientRect();
+    const maxX = rect.width - btn.width - 20;
+    const maxY = rect.height - btn.height - 20;
+    const x = Math.random()*maxX;
+    const y = Math.random()*maxY;
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  });
+
+  yesBtn.addEventListener('click', ()=>{
+    question.classList.add('hidden');
+    result.classList.remove('hidden');
+    // bisschen extra Blüten/„Konfetti“-Gefühl
+    for(let i=0;i<12;i++) setTimeout(()=>spawnPetal(12), i*120);
+  });
+
+  document.getElementById('againBtn').addEventListener('click', ()=>{
+    for(let i=0;i<10;i++) setTimeout(()=>spawnPetal(16), i*110);
+  });
+</script>
+</body>
+</html>
